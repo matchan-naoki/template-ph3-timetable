@@ -28,6 +28,7 @@ function open(where: string) {
     { path: "login", element: <Login /> },
   ] }], { initialEntries: [where] });
   render(<RouterProvider router={router} />);
+  return router;
 }
 
 afterEach(() => {
@@ -80,4 +81,32 @@ test("登録フォームは 422 のエラーを該当の入力の近くに表示
   await user.type(screen.getByLabelText("単位"), "2");
   await user.click(screen.getByRole("button", { name: "保存" }));
   expect((await screen.findByRole("alert")).parentElement).toContainElement(code);
+});
+
+test("曜日・学年・教室のすべてに一致する授業だけを表示する", async () => {
+  vi.mocked(getCourses).mockResolvedValue({ status: "ready", data: [
+    course, { ...course, id: 2, day: 2, name: "火曜日" },
+    { ...course, id: 3, code: "CS201", name: "2年生" },
+    { ...course, id: 4, room: "B101", name: "別の教室" },
+  ] });
+  open("/courses?day=1&grade=1&room=J201");
+  expect(await screen.findByRole("button", { name: /プログラミング入門/ })).toBeInTheDocument();
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+});
+
+test("条件を URL に残し、該当する授業がないときに案内する", async () => {
+  vi.mocked(getCourses).mockResolvedValue({ status: "ready", data: [course] });
+  const router = open("/courses?day=1");
+  await screen.findByText(course.name);
+  await userEvent.selectOptions(screen.getByLabelText("学年"), "2");
+  expect(router.state.location.search).toBe("?day=1&grade=2");
+  expect(screen.getByText("条件に合う授業はありません")).toBeInTheDocument();
+});
+
+test("URL の不正な曜日、学年、教室をそれぞれ知らせる", async () => {
+  vi.mocked(getCourses).mockResolvedValue({ status: "ready", data: [course] });
+  open("/courses?day=9&grade=9&room=Unknown");
+  expect(await screen.findByText("教室の指定が正しくありません")).toBeInTheDocument();
+  expect(screen.getByText("曜日の指定が正しくありません")).toBeInTheDocument();
+  expect(screen.getByText("学年の指定が正しくありません")).toBeInTheDocument();
 });
