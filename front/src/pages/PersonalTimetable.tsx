@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { AddCourseForm } from "./components/AddCourseForm.tsx";
-import { SelectedCourses } from "./components/SelectedCourses.tsx";
-import { days, type Course } from "./types.ts";
-import { TimetableGrid } from "./components/TimetableGrid.tsx";
-import { CourseBrowser } from "./components/CourseBrowser.tsx";
+import { AddCourseForm } from "../components/AddCourseForm.tsx";
+import { SelectedCourses } from "../components/SelectedCourses.tsx";
+import { days, type Course } from "../types.ts";
+import { TimetableGrid } from "../components/TimetableGrid.tsx";
 
-export function PersonalTimetable({ courses }: { courses: Course[] }) {
-  const [selected, setSelected] = useState<Course[]>([]);
+export function PersonalTimetable({ courses, selected, setSelected }: { courses: Course[]; selected: Course[]; setSelected: (courses: Course[]) => void }) {
   const [message, setMessage] = useState("");
 
   function add(course: Course) {
@@ -31,6 +29,3 @@ export function PersonalTimetable({ courses }: { courses: Course[] }) {
   );
 }
 
-export default function App() {
-  return <CourseBrowser renderPersonal={(courses) => <PersonalTimetable courses={courses} />} />;
-}
