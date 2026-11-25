@@ -6,7 +6,7 @@ import { Courses } from "./pages/Courses.tsx";
 import { Layout, useTimetable } from "./pages/Layout.tsx";
 import { PersonalTimetable } from "./pages/PersonalTimetable.tsx";
 
-function Home() {
+export function Home() {
   const { list, session } = useTimetable();
   if (session.status === "loading") return <p role="status">読み込み中</p>;
   if (session.status === "guest") return <Navigate to="/login" replace />;
