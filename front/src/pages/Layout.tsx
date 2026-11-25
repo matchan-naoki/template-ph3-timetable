@@ -10,6 +10,7 @@ type Context = {
   list: LoadState<Course[]>;
   session: Session;
   setSession: (session: Session) => void;
+  refreshCourses: () => void;
 };
 
 export function useTimetable() {
@@ -18,6 +19,7 @@ export function useTimetable() {
 
 export function Layout() {
   const [list, setList] = useState<LoadState<Course[]>>({ status: "loading" });
+  const [listVersion, setListVersion] = useState(0);
   const [session, setSession] = useState<Session>({ status: "loading" });
   const [message, setMessage] = useState("");
 
@@ -49,7 +51,7 @@ export function Layout() {
       if (!controller.signal.aborted) setList(result);
     });
     return () => controller.abort();
-  }, []);
+  }, [listVersion]);
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
@@ -62,7 +64,10 @@ export function Layout() {
         </> : session.status === "guest" && <Link className="ml-auto" to="/login">ログイン</Link>}
       </nav>
       {message && <p role="alert">{message}</p>}
-      <Outlet context={{ list, session, setSession } satisfies Context} />
+      <Outlet context={{
+        list, session, setSession,
+        refreshCourses: () => setListVersion((version) => version + 1),
+      } satisfies Context} />
     </main>
   );
 }

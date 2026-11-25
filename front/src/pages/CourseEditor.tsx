@@ -7,6 +7,7 @@ import { parseCourseId, useCourse } from "./Course.tsx";
 
 export function CourseForm({ course }: { course?: Course }) {
   const navigate = useNavigate();
+  const { refreshCourses } = useTimetable();
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -39,8 +40,10 @@ export function CourseForm({ course }: { course?: Course }) {
         period: Number(values.get("period")), room: String(values.get("room")),
         credits: Number(values.get("credits")), required: values.has("required"),
       }, course?.id);
-      if (result.ok) await navigate(`/courses/${result.course.id}`);
-      else {
+      if (result.ok) {
+        refreshCourses();
+        await navigate(`/courses/${result.course.id}`);
+      } else {
         setErrors(result.errors);
         if (Object.keys(result.errors).length === 0) setMessage(result.message);
       }
