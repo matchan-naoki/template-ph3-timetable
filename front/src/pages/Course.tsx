@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { getCourse, type CourseDetail, type LoadState } from "../api/courses.ts";
 import { CourseDetailView } from "../components/CourseDetailView.tsx";
 
@@ -25,7 +25,10 @@ function CourseContent({ id }: { id: number }) {
   const detail = useCourse(id);
   if (detail.status === "loading") return <p role="status">読み込み中</p>;
   if (detail.status === "error") return <p role="alert">{detail.message}</p>;
-  return <CourseDetailView course={detail.data} />;
+  return <>
+    <Link className="mb-3 inline-block text-sky-800" to={`/courses/${id}/edit`}>授業を編集</Link>
+    <CourseDetailView course={detail.data} />
+  </>;
 }
 
 export function CoursePage() {

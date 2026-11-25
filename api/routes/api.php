@@ -14,3 +14,5 @@ Route::get('/user', function (Request $request) {
 
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber('course');
+Route::post('/courses', [CourseController::class, 'store']);
+Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');

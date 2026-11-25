@@ -1,3 +1,4 @@
+import { CourseEditor } from "./pages/CourseEditor.tsx";
 import { createBrowserRouter } from "react-router";
 import { CoursePage } from "./pages/Course.tsx";
 import { Courses } from "./pages/Courses.tsx";
@@ -16,6 +17,8 @@ export const router = createBrowserRouter([{
   children: [
     { index: true, element: <Home /> },
     { path: "courses", element: <Courses /> },
+    { path: "courses/new", element: <CourseEditor /> },
+    { path: "courses/:id/edit", element: <CourseEditor /> },
     { path: "courses/:id", element: <CoursePage /> },
     { path: "*", element: <p>ページが見つかりません</p> },
   ],

@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { TimetableGrid } from "../components/TimetableGrid.tsx";
 import { days } from "../types.ts";
 import { useTimetable } from "./Layout.tsx";
@@ -13,6 +13,7 @@ export function Courses() {
   return (
     <section>
       <h1 className="mb-4 text-2xl font-bold">授業の一覧</h1>
+      <Link className="mb-3 inline-block text-sky-800" to="/courses/new">授業を登録</Link>
       <label className="mb-4 block">曜日
         <select className="ml-2 rounded border p-2" value={active ?? ""} onChange={(event) =>
           setParams(event.target.value ? { day: event.target.value } : {})
