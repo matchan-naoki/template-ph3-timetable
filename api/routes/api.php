@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\CourseExportController;
 use App\Http\Controllers\Api\EntryController;
 use App\Http\Controllers\Api\SessionController;
 use App\Http\Controllers\Api\ReviewController;
@@ -11,6 +12,7 @@ Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber('course');
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/courses/export', CourseExportController::class);
     Route::get('/user', [SessionController::class, 'user']);
     Route::post('/logout', [SessionController::class, 'logout']);
     Route::get('/me/entries', [EntryController::class, 'index']);
