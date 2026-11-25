@@ -9,6 +9,11 @@ use Illuminate\Validation\Validator;
 
 class SaveCourseRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()?->is_admin === true;
+    }
+
     public function rules(): array
     {
         $course = $this->route('course');
@@ -21,7 +26,7 @@ class SaveCourseRequest extends FormRequest
         return [
             'code' => [...$required, 'regex:/^[A-Z]{2,3}[0-9]{3}$/D', $unique],
             'name' => [...$required, 'string', 'max:100'],
-            'teacher' => ['nullable', 'string'],
+            'teacher' => ['nullable', 'string', 'max:50'],
             'day' => [...$required, 'integer', 'between:1,5'],
             'period' => [...$required, 'integer', 'between:1,6'],
             'room' => [...$required, 'string', Rule::excludeIf(fn () => $course && $this->input('room') === $course->room), Rule::exists('rooms', 'code')],

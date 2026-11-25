@@ -1,3 +1,4 @@
+import { useTimetable } from "./Layout.tsx";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getCourse, type CourseDetail, type LoadState } from "../api/courses.ts";
@@ -23,10 +24,12 @@ export function parseCourseId(value: string | undefined): number | null {
 
 function CourseContent({ id }: { id: number }) {
   const detail = useCourse(id);
+  const { session } = useTimetable();
   if (detail.status === "loading") return <p role="status">読み込み中</p>;
   if (detail.status === "error") return <p role="alert">{detail.message}</p>;
   return <>
-    <Link className="mb-3 inline-block text-sky-800" to={`/courses/${id}/edit`}>授業を編集</Link>
+    {session.status === "signed-in" && session.user.is_admin &&
+      <Link className="mb-3 inline-block text-sky-800" to={`/courses/${id}/edit`}>授業を編集</Link>}
     <CourseDetailView course={detail.data} />
   </>;
 }

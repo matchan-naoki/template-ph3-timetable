@@ -1,3 +1,4 @@
+import { useTimetable } from "./Layout.tsx";
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { saveCourse } from "../api/courses.ts";
@@ -84,6 +85,9 @@ function Edit({ id }: { id: number }) {
 
 export function CourseEditor() {
   const { id } = useParams();
+  const { session } = useTimetable();
+  if (session.status === "loading") return <p role="status">読み込み中</p>;
+  if (session.status !== "signed-in" || !session.user.is_admin) return <p>このページを見る権限がありません</p>;
   if (id === undefined) return <CourseForm />;
   const numericId = parseCourseId(id);
   return numericId === null ? <p>授業が見つかりません</p> : <Edit key={numericId} id={numericId} />;

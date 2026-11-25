@@ -2,7 +2,7 @@ import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
 import { apiRequest, errorMessage, isObject } from "./http.ts";
 
-export type User = { id: number; name: string; email: string };
+export type User = { id: number; name: string; email: string; is_admin: boolean };
 export type Entry = { id: number; status: "pending" | "approved" | "rejected"; course: Course };
 
 export class AccountError extends Error {
@@ -21,7 +21,8 @@ async function accountRequest(url: string, init?: RequestInit) {
 }
 
 function isUser(value: unknown): value is User {
-  return isObject(value) && typeof value.id === "number" && typeof value.name === "string" && typeof value.email === "string";
+  return isObject(value) && typeof value.id === "number" && typeof value.name === "string" && typeof value.email === "string"
+    && typeof value.is_admin === "boolean";
 }
 
 function isEntry(value: unknown): value is Entry {

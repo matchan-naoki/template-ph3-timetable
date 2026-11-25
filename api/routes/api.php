@@ -15,7 +15,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/entries', [EntryController::class, 'index']);
     Route::post('/me/entries', [EntryController::class, 'store']);
     Route::delete('/me/entries/{entry}', [EntryController::class, 'destroy'])->whereNumber('entry');
+    Route::post('/courses', [CourseController::class, 'store']);
+    Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
 });
-
-Route::post('/courses', [CourseController::class, 'store']);
-Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
