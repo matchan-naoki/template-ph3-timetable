@@ -3,7 +3,7 @@ import { PeriodCell } from "./PeriodCell.tsx";
 
 const periods = [1, 2, 3, 4, 5, 6];
 
-export function TimetableGrid({ courses }: { courses: readonly Course[] }) {
+export function TimetableGrid({ courses, onSelect }: { courses: readonly Course[]; onSelect?: (course: Course) => void }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table aria-label="時間割" className="w-full min-w-[48rem] table-fixed border-collapse">
@@ -20,6 +20,7 @@ export function TimetableGrid({ courses }: { courses: readonly Course[] }) {
               {days.map(({ value }) => (
                 <PeriodCell
                   key={value}
+                  onSelect={onSelect}
                   courses={courses.filter((course) => course.day === value && course.period === period)}
                 />
               ))}

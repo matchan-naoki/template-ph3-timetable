@@ -19,6 +19,12 @@ class CourseResource extends JsonResource
             'room' => $this->room,
             'credits' => (int) $this->credits,
             'required' => (bool) $this->required,
+            'reviews' => $this->whenLoaded('reviews', fn () => $this->reviews->map(fn ($review) => [
+                'id' => $review->id,
+                'body' => $review->body,
+                'author' => $review->user->name,
+                'created_at' => $review->created_at->toISOString(),
+            ])),
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')->values()),
         ];
     }

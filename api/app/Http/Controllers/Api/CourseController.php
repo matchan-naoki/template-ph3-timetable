@@ -23,6 +23,6 @@ class CourseController extends Controller
 
     public function show(Course $course): CourseResource
     {
-        return new CourseResource($course->load('tags'));
+        return new CourseResource($course->load(['tags', 'reviews.user:id,name']));
     }
 }

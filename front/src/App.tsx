@@ -3,12 +3,9 @@ import { AddCourseForm } from "./components/AddCourseForm.tsx";
 import { SelectedCourses } from "./components/SelectedCourses.tsx";
 import { days, type Course } from "./types.ts";
 import { TimetableGrid } from "./components/TimetableGrid.tsx";
-import rawCourses from "./data/courses.json";
-import { isCourse } from "./w02/api.ts";
+import { CourseBrowser } from "./components/CourseBrowser.tsx";
 
-const courses = rawCourses.filter(isCourse);
-
-export default function App() {
+export function PersonalTimetable({ courses }: { courses: Course[] }) {
   const [selected, setSelected] = useState<Course[]>([]);
   const [message, setMessage] = useState("");
 
@@ -24,12 +21,16 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 text-slate-900">
+    <section className="mt-8">
       <h1 className="mb-6 text-2xl font-bold">自分の時間割</h1>
       <AddCourseForm courses={courses} onAdd={add} />
       {message && <p role="alert" className="my-3 text-red-700">{message}</p>}
       <TimetableGrid courses={selected} />
       <SelectedCourses courses={selected} onRemove={(id) => setSelected(selected.filter((course) => course.id !== id))} />
-    </main>
+    </section>
   );
+}
+
+export default function App() {
+  return <CourseBrowser renderPersonal={(courses) => <PersonalTimetable courses={courses} />} />;
 }
