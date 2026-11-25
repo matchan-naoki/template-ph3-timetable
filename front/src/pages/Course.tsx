@@ -5,6 +5,8 @@ import { getCourse, type CourseDetail, type LoadState } from "../api/courses.ts"
 import { CourseDetailView } from "../components/CourseDetailView.tsx";
 
 export function useCourse(id: number) {
+  const { session } = useTimetable();
+  const userId = session.status === "signed-in" ? session.user.id : null;
   const [detail, setDetail] = useState<LoadState<CourseDetail>>({ status: "loading" });
   useEffect(() => {
     const controller = new AbortController();
@@ -12,7 +14,7 @@ export function useCourse(id: number) {
       if (!controller.signal.aborted) setDetail(result);
     });
     return () => controller.abort();
-  }, [id]);
+  }, [id, userId]);
   return detail;
 }
 
@@ -23,14 +25,14 @@ export function parseCourseId(value: string | undefined): number | null {
 }
 
 function CourseContent({ id }: { id: number }) {
-  const detail = useCourse(id);
   const { session } = useTimetable();
+  const detail = useCourse(id);
   if (detail.status === "loading") return <p role="status">読み込み中</p>;
   if (detail.status === "error") return <p role="alert">{detail.message}</p>;
   return <>
     {session.status === "signed-in" && session.user.is_admin &&
       <Link className="mb-3 inline-block text-sky-800" to={`/courses/${id}/edit`}>授業を編集</Link>}
-    <CourseDetailView course={detail.data} />
+    <CourseDetailView course={detail.data} author={session.status === "signed-in" ? session.user.name : undefined} />
   </>;
 }
 

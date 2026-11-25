@@ -3,7 +3,8 @@ import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
 
 export type Review = { id: number; body: string; author: string; created_at: string };
-export type CourseDetail = Course & { tags: string[]; reviews: Review[] };
+export type ReviewAccess = "guest" | "posted" | "allowed" | "unapproved";
+export type CourseDetail = Course & { tags: string[]; reviews: Review[]; review_access: ReviewAccess };
 export type LoadState<T> =
   | { status: "loading" }
   | { status: "ready"; data: T }
@@ -16,9 +17,10 @@ function isReview(value: unknown): value is Review {
 
 function isDetail(value: unknown): value is CourseDetail {
   if (!isObject(value)) return false;
-  const { tags, reviews } = value;
+  const { tags, reviews, review_access } = value;
   return isCourse(value) && Array.isArray(tags) && tags.every((tag: unknown) => typeof tag === "string")
-    && Array.isArray(reviews) && reviews.every(isReview);
+    && Array.isArray(reviews) && reviews.every(isReview)
+    && (review_access === "guest" || review_access === "posted" || review_access === "allowed" || review_access === "unapproved");
 }
 
 function isCourseList(value: unknown): value is Course[] {
@@ -83,4 +85,14 @@ export async function saveCourse(input: CourseInput, id?: number): Promise<SaveR
   } catch {
     return failure;
   }
+}
+
+export async function postReview(courseId: number, body: string): Promise<Review> {
+  const response = await apiRequest(`/api/courses/${courseId}/reviews`, {
+    method: "POST", body: JSON.stringify({ body }),
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  if (response.ok && isObject(payload) && isReview(payload.data)) return payload.data;
+  if (isObject(payload) && typeof payload.message === "string") throw new Error(payload.message);
+  throw new Error("レビューを投稿できませんでした");
 }
