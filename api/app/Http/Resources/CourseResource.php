@@ -19,12 +19,19 @@ class CourseResource extends JsonResource
             'room' => $this->room,
             'credits' => (int) $this->credits,
             'required' => (bool) $this->required,
-            'reviews' => $this->whenLoaded('reviews', fn () => $this->reviews->map(fn ($review) => [
-                'id' => $review->id,
-                'body' => $review->body,
-                'author' => $review->user->name,
-                'created_at' => $review->created_at->toISOString(),
-            ])),
+            'reviews' => ReviewResource::collection($this->whenLoaded('reviews')),
+            'review_access' => $this->when($this->relationLoaded('reviews'), function () use ($request) {
+                $user = $request->user('sanctum');
+                if (!$user) {
+                    return 'guest';
+                }
+                if ($this->reviews->contains(fn ($review) => (int) $review->user_id === (int) $user->id)) {
+                    return 'posted';
+                }
+
+                return $user->entries()->where('course_id', $this->id)->where('status', 'approved')->exists()
+                    ? 'allowed' : 'unapproved';
+            }),
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')->values()),
         ];
     }
