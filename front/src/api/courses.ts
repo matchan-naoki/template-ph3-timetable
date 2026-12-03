@@ -1,3 +1,4 @@
+import { apiRequest, isObject } from "./http.ts";
 import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
 
@@ -7,10 +8,6 @@ export type LoadState<T> =
   | { status: "loading" }
   | { status: "ready"; data: T }
   | { status: "error"; message: string };
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function isReview(value: unknown): value is Review {
   return isObject(value) && typeof value.id === "number" && typeof value.body === "string"
@@ -31,7 +28,7 @@ function isCourseList(value: unknown): value is Course[] {
 async function load<T>(url: string, isValid: (value: unknown) => value is T, signal?: AbortSignal): Promise<LoadState<T>> {
   let response: Response;
   try {
-    response = await fetch(url, { signal });
+    response = await apiRequest(url, { signal });
   } catch {
     return { status: "error", message: "通信できませんでした" };
   }
@@ -55,4 +52,35 @@ export function getCourses(signal?: AbortSignal) {
 
 export function getCourse(id: number, signal?: AbortSignal) {
   return load(`/api/courses/${id}`, isDetail, signal);
+}
+
+export type CourseInput = Omit<Course, "id">;
+export type SaveResult =
+  | { ok: true; course: Course }
+  | { ok: false; message: string; errors: Record<string, string[]> };
+
+export async function saveCourse(input: CourseInput, id?: number): Promise<SaveResult> {
+  const failure = { ok: false, message: "授業を保存できませんでした", errors: {} } satisfies SaveResult;
+  try {
+    const response = await apiRequest(id === undefined ? "/api/courses" : `/api/courses/${id}`, {
+      method: id === undefined ? "POST" : "PATCH",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const body: unknown = await response.json();
+    if (!isObject(body)) return failure;
+    if (response.ok && isCourse(body.data)) return { ok: true, course: body.data };
+    if (response.status === 422 && isObject(body.errors)) {
+      const errors: Record<string, string[]> = {};
+      for (const [field, messages] of Object.entries(body.errors)) {
+        if (Array.isArray(messages) && messages.every((message: unknown) => typeof message === "string")) {
+          errors[field] = messages;
+        }
+      }
+      return { ...failure, errors };
+    }
+    return failure;
+  } catch {
+    return failure;
+  }
 }

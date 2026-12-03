@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SaveCourseRequest;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
 use Illuminate\Http\Request;
@@ -24,5 +25,19 @@ class CourseController extends Controller
     public function show(Course $course): CourseResource
     {
         return new CourseResource($course->load(['tags', 'reviews.user:id,name']));
+    }
+    public function store(SaveCourseRequest $request): CourseResource
+    {
+        $course = new Course;
+        $course->forceFill($request->validated())->save();
+
+        return new CourseResource($course);
+    }
+
+    public function update(SaveCourseRequest $request, Course $course): CourseResource
+    {
+        $course->forceFill($request->validated())->save();
+
+        return new CourseResource($course);
     }
 }
