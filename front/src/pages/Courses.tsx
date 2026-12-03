@@ -8,12 +8,13 @@ export function Courses() {
   const [params, setParams] = useSearchParams();
   const day = params.get("day");
   const active = days.find(({ value }) => String(value) === day)?.value;
-  const { list } = useTimetable();
+  const { list, session } = useTimetable();
 
   return (
     <section>
       <h1 className="mb-4 text-2xl font-bold">授業の一覧</h1>
-      <Link className="mb-3 inline-block text-sky-800" to="/courses/new">授業を登録</Link>
+      {session.status === "signed-in" && session.user.is_admin &&
+        <Link className="mb-3 inline-block text-sky-800" to="/courses/new">授業を登録</Link>}
       <label className="mb-4 block">曜日
         <select className="ml-2 rounded border p-2" value={active ?? ""} onChange={(event) =>
           setParams(event.target.value ? { day: event.target.value } : {})

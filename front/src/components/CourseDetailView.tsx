@@ -11,7 +11,7 @@ export function CourseDetailView({ course }: { course: CourseDetail }) {
       <ul className="grid gap-2">
         {course.reviews.map((review) => (
           <li key={review.id} className="rounded bg-slate-50 p-2">
-            <p>{review.body}</p>
+            <p className="whitespace-pre-wrap">{review.body}</p>
             <small>{review.author}</small>
           </li>
         ))}
