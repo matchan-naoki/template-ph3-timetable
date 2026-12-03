@@ -71,12 +71,23 @@ class SaveCourseRequest extends FormRequest
                 return;
             }
 
-            $conflict = Course::query()->where(compact('day', 'period', 'room'))
-                ->when($course, fn ($query) => $query->whereKeyNot($course->id))->first();
-            if ($conflict) {
-                $weekday = ['月', '火', '水', '木', '金'][$day - 1];
-                $validator->errors()->add('room', "{$room} の{$weekday}{$period}にはすでに {$conflict->name} があります");
+            $conflict = self::slotConflict($day, $period, $room, $course?->id);
+            if ($conflict !== null) {
+                $validator->errors()->add('room', $conflict);
             }
         }];
+    }
+
+    public static function slotConflict(int $day, int $period, string $room, ?int $id): ?string
+    {
+        $conflict = Course::query()->where(compact('day', 'period', 'room'))
+            ->when($id !== null, fn ($query) => $query->whereKeyNot($id))->first();
+        if (!$conflict) {
+            return null;
+        }
+
+        $weekday = ['月', '火', '水', '木', '金'][$day - 1];
+
+        return "{$room} の{$weekday}{$period}にはすでに {$conflict->name} があります";
     }
 }
